@@ -90,7 +90,10 @@ export default function ModalLocation({
   }
 
   return (
-    <div className="relative z-1000 mt-3 box-border flex max-h-[calc(100dvh-1rem)] min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-white/80 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:mt-4 sm:max-h-[calc(100dvh-2rem)] sm:p-5 md:absolute md:right-8 md:top-4 md:bottom-4 md:mt-0 md:max-h-none md:max-w-sm lg:right-10 lg:top-6 lg:bottom-6 animate-in fade-in-50 zoom-in-95 duration-200">
+    <div className="relative z-1000 mt-0 box-border flex max-h-[78dvh] min-h-0 w-full flex-col overflow-hidden rounded-t-3xl rounded-b-none border border-white/80 bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md sm:mt-4 sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:p-5 md:absolute md:right-8 md:top-4 md:bottom-4 md:mt-0 md:max-h-none md:max-w-sm lg:right-10 lg:top-6 lg:bottom-6 animate-in fade-in-50 slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+      {/* Thanh kéo Bottom Sheet trên Mobile */}
+      <div className="mx-auto mb-2.5 h-1 w-10 shrink-0 rounded-full bg-slate-300 md:hidden" />
+
       {/* Nút đóng Modal */}
       <button
         className="absolute top-3 right-3 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm transition hover:bg-gray-100 hover:text-gray-700 sm:top-4 sm:right-4 cursor-pointer"
@@ -102,7 +105,7 @@ export default function ModalLocation({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
         {/* TIÊU ĐỀ */}
-        <div className="font-bold text-lg leading-relaxed text-primary text-center sm:text-md uppercase tracking-wide flex items-center justify-center gap-1.5">
+        <div className="font-bold text-base sm:text-lg leading-relaxed text-primary text-center uppercase tracking-wide flex items-center justify-center gap-1.5">
           <Sparkles size={16} className="text-amber-500" />
           <span>
             {isRoom ? 'THÔNG TIN PHÒNG HỌC' : isPlace ? 'THÔNG TIN ĐỊA ĐIỂM' : 'KẾT QUẢ TÌM KIẾM'}
@@ -110,7 +113,7 @@ export default function ModalLocation({
         </div>
 
         {/* BANNER HÌNH ẢNH / MÃ PHÒNG */}
-        <div className="map-photo mt-3 relative flex h-32 bg-white items-end justify-between overflow-hidden rounded-xl p-3 sm:mt-4 sm:h-36 sm:rounded-2xl sm:p-4 shadow-inner">
+        <div className="map-photo mt-2.5 relative flex h-28 bg-white items-end justify-between overflow-hidden rounded-xl p-3 sm:mt-4 sm:h-36 sm:rounded-2xl sm:p-4 shadow-inner">
           <img
             src="/map.jpg"
             alt="Hình ảnh minh họa"

@@ -3,16 +3,6 @@ import { NavLink } from 'react-router'
 export default function DashboardSidebar() {
   const DASHBOARD_SIDEBAR_NAV = [
     {
-      label: 'Dashboard',
-      to: '/dashboard',
-      children: [
-        {
-          label: 'Tổng quan',
-          to: '/dashboard/overview',
-        },
-      ],
-    },
-    {
       label: 'Không gian và công trình',
       to: '/dashboard/space',
       children: [
@@ -23,6 +13,10 @@ export default function DashboardSidebar() {
         {
           label: 'Building - Tòa nhà',
           to: '/dashboard/space/building',
+        },
+        {
+          label: 'Level - Tầng',
+          to: '/dashboard/space/level',
         },
         {
           label: 'Address - Địa chỉ',

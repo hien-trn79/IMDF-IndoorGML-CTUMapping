@@ -266,13 +266,13 @@ function DirectionsForm() {
     (!origin ? 'Vui lòng chọn điểm bắt đầu' : !destination ? 'Vui lòng chọn điểm đến' : '')
 
   return (
-    <div className="absolute inset-0 z-2000 isolate flex items-start justify-center sm:items-center p-0 sm:p-4">
+    <div className="fixed sm:absolute inset-0 z-3200 sm:z-2000 isolate flex items-start justify-center sm:items-center p-0 sm:p-4">
       <div
         className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm"
         onClick={() => setShowDirectionsModal(false)}
       />
 
-      <div className="relative z-10 w-full sm:max-w-md md:max-w-lg bg-white/98 backdrop-blur-xl rounded-b-3xl sm:rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.35)] ring-1 ring-black/5 max-h-[85vh] overflow-hidden flex flex-col animate-in slide-in-from-top-4 duration-300">
+      <div className="relative z-10 w-full sm:max-w-md md:max-w-lg bg-white/98 backdrop-blur-xl rounded-b-3xl sm:rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.35)] ring-1 ring-black/5 max-h-[92dvh] sm:max-h-[85vh] overflow-hidden flex flex-col animate-in slide-in-from-top-4 duration-300">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
@@ -456,7 +456,7 @@ function PlaceField({
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-100 bg-white/98 p-1.5 shadow-xl backdrop-blur-md z-2100">
+        <div className="absolute left-0 right-0 top-full mt-1 max-h-48 sm:max-h-56 overflow-y-auto overscroll-contain rounded-xl border border-slate-100 bg-white/98 p-1.5 shadow-xl backdrop-blur-md z-2100">
           {onUseMyLocation && (
             <>
               <div

@@ -63,7 +63,7 @@ export default function FloorSelector({
 
       {/* Dropdown tầng */}
       {isOpen && (
-        <div className="absolute bottom-full mb-2 right-0 w-44 rounded-2xl border border-slate-100 bg-white/98 p-1.5 shadow-xl backdrop-blur-md z-[1100] animate-in fade-in-50 slide-in-from-bottom-2 duration-150">
+        <div className="absolute bottom-full mb-2 right-0 w-44 max-h-[50dvh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-100 bg-white/98 p-1.5 shadow-xl backdrop-blur-md z-[1100] animate-in fade-in-50 slide-in-from-bottom-2 duration-150">
           <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <Layers size={11} />
             <span>Chọn tầng</span>
