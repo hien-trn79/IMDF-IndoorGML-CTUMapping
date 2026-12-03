@@ -15,6 +15,7 @@ import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.io.WKBReader;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,10 +33,9 @@ public class GridLineServiceImpl implements GridLineService {
     private final IndoorRouteRepository indoorRouteRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<GridLine> getAll(Integer levelId) {
-        return repository.findAllByIndoorRouteLevelId(levelId)
-            .stream()
-            .toList();
+        return repository.findAllByIndoorRouteLevelId(levelId);
     }
 
     @Override

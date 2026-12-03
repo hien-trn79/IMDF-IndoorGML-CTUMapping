@@ -213,7 +213,11 @@ export default function IndoorTable({
       >
         <span className="truncate text-xs font-semibold text-slate-700">
           Danh sách chi tiết (Indoor) — Tổng: {features.length}
-          {features.length === 0 ? ' (Chưa cài đặt hoặc không tìm thấy bảng)' : `, Đã chọn: ${selectedCount}`}
+          {loading
+            ? ' (Đang tải dữ liệu...)'
+            : features.length === 0
+              ? ' (Chưa cài đặt hoặc không tìm thấy bảng)'
+              : `, Đã chọn: ${selectedCount}`}
         </span>
         <Tooltip title={collapsed ? 'Mở rộng bảng' : 'Thu gọn bảng'}>
           <button

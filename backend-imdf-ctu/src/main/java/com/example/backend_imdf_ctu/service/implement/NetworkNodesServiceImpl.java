@@ -11,6 +11,7 @@ import com.example.backend_imdf_ctu.repository.NetworkNodesRepository;
 import com.example.backend_imdf_ctu.service.interfaces.NetworkNodesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,14 +25,17 @@ public class NetworkNodesServiceImpl implements NetworkNodesService {
     private final IndoorRouteRepository indoorRouteRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<NetworkNodes> getAll(
         Integer routeId
     ) {
-        return repository.findAllByIndoorRouteId(
-            routeId
-            )
-            .stream()
-            .toList();
+        return repository.findAllByIndoorRouteId(routeId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkNodes> getAllByLevelId(Integer levelId) {
+        return repository.findAllByIndoorRouteLevelId(levelId);
     }
 
     @Override

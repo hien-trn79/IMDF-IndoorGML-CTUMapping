@@ -204,7 +204,7 @@ export default function DashboardLevel() {
               id="venueSelect"
               value={venueId ?? ''}
               onChange={(e) => handleChangeVenue(e.target.value)}
-              className={`${inputClass} max-w-[240px] px-3`}
+              className={`${inputClass} max-w-60 px-3`}
             >
               {venues.length === 0 && <option value="">-- Chưa có địa điểm --</option>}
               {venues.map((v) => (
@@ -224,7 +224,7 @@ export default function DashboardLevel() {
               value={buildingId ?? ''}
               onChange={(e) => handleChangeBuilding(e.target.value)}
               disabled={buildingList.length === 0}
-              className={`${inputClass} max-w-[240px] px-3 disabled:cursor-not-allowed disabled:opacity-60`}
+              className={`${inputClass} max-w-60 px-3 disabled:cursor-not-allowed disabled:opacity-60`}
             >
               {buildingList.length === 0 && <option value="">-- Chưa có tòa nhà --</option>}
               {buildingList.map((b) => (
@@ -235,7 +235,7 @@ export default function DashboardLevel() {
             </select>
           </div>
 
-          <div className="relative min-w-[180px] flex-1 sm:max-w-[220px]">
+          <div className="relative min-w-45 flex-1 sm:max-w-55">
             <Search
               size={15}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"

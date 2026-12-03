@@ -23,9 +23,12 @@ public class NetworkEdgesController {
     // [GET] /network-edges
     @GetMapping
     public ResponseEntity<GeoJsonFeatureCollection> getAll(
-        @RequestParam(name = "routeId") Integer routeId
+        @RequestParam(name = "routeId", required = false) Integer routeId,
+        @RequestParam(name = "levelId", required = false) Integer levelId
     ) {
-        List<NetworkEdges> edges = service.getAll(routeId);
+        List<NetworkEdges> edges = levelId != null
+            ? service.getAllByLevelId(levelId)
+            : service.getAll(routeId);
 
         return ResponseEntity.ok(geoJsonMapper.toFeatureCollection(edges));
     }
