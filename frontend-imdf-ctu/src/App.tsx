@@ -14,6 +14,7 @@ import DashboardBuilding from './components/dashboard/building/DashboardBuilding
 import DashboardAddress from './components/dashboard/address/DashboardAddress'
 import DashboardCategory from './components/dashboard/categoryItems/DashboardCategory'
 import DashboardTopology from './components/dashboard/topology/DashboardTopology'
+import DashboardLevel from './components/dashboard/level/DashboardLevel'
 
 function App() {
   return (
@@ -29,11 +30,10 @@ function App() {
                 <Route path="indoor" element={<PageOutdoor />} />
                 <Route path="route" element={<PageIndoors />} />
                 <Route path="dashboard" element={<PageDashboard />}>
-                  <Route index element={<Navigate to="overview" replace />} />
-                  <Route path="overview" element={<DashboardMain />} />
-
+                  <Route index element={<Navigate to="space/venue" replace />} />
                   <Route path="space/venue" element={<DashboardVenue />} />
                   <Route path="space/building" element={<DashboardBuilding />} />
+                  <Route path="space/level" element={<DashboardLevel />} />
                   <Route path="space/address" element={<DashboardAddress />} />
 
                   <Route path="route/indoor" element={<DashboardTopology />} />

@@ -405,7 +405,7 @@ export default function PageMap() {
 
   return (
     <div
-      className="basemap relative h-full min-h-0 w-full rounded-2xl overflow-hidden border border-sky-500 shadow-lg"
+      className="basemap relative h-full min-h-0 w-full rounded-none sm:rounded-2xl overflow-hidden border-0 sm:border sm:border-sky-500 shadow-none sm:shadow-lg"
       data-unit-labels={mapZoom >= UNIT_LABEL_MIN_ZOOM ? 'on' : 'off'}
     >
       <style>{UNIT_LABEL_CSS}</style>
@@ -494,10 +494,10 @@ export default function PageMap() {
         <div
           role="status"
           aria-live="polite"
-          className="absolute left-1/2 top-16 z-2000 flex -translate-x-1/2 items-center gap-2 rounded-full border border-sky-200 bg-white/95 px-4 py-2 text-sm font-medium text-slate-700 shadow-lg backdrop-blur-md"
+          className="absolute left-1/2 top-14 sm:top-16 z-2000 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-sky-200 bg-white/95 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 shadow-lg backdrop-blur-md"
         >
-          <Loader2 size={16} className="animate-spin text-blue-600" />
-          Đang tải sơ đồ tầng {selectedFloor}...
+          <Loader2 size={16} className="animate-spin text-blue-600 shrink-0" />
+          <span className="truncate">Đang tải sơ đồ tầng {selectedFloor}...</span>
         </div>
       )}
 
@@ -505,14 +505,14 @@ export default function PageMap() {
       {isUnitsFailed && (
         <div
           role="alert"
-          className="absolute left-1/2 top-16 z-2000 flex -translate-x-1/2 items-center gap-3 rounded-full border border-red-200 bg-red-50/95 px-4 py-2 text-sm text-red-700 shadow-lg"
+          className="absolute left-1/2 top-14 sm:top-16 z-2000 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 sm:gap-3 rounded-full border border-red-200 bg-red-50/95 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm text-red-700 shadow-lg"
         >
-          <AlertTriangle size={16} />
-          Không tải được sơ đồ tầng {selectedFloor}
+          <AlertTriangle size={16} className="shrink-0" />
+          <span className="truncate">Không tải được sơ đồ tầng {selectedFloor}</span>
           <button
             type="button"
             onClick={() => setRetryTick((t) => t + 1)}
-            className="rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-red-700"
+            className="shrink-0 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-red-700"
           >
             Thử lại
           </button>
@@ -520,17 +520,17 @@ export default function PageMap() {
       )}
 
       {/* QUICK FILTER CHIPS */}
-      <div className="absolute top-4 left-4 z-1000 hidden sm:flex items-center gap-1.5 overflow-x-auto max-w-[calc(100%-420px)] p-1 bg-white/80 backdrop-blur-md rounded-2xl border border-white/60 shadow-md">
+      <div className="absolute top-2.5 left-13 right-2.5 sm:top-4 sm:left-14 sm:right-auto z-1000 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-[calc(100%-440px)] p-1 bg-white/90 sm:bg-white/80 backdrop-blur-md rounded-2xl border border-white/60 shadow-md">
         <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500 px-2 py-1 uppercase tracking-wider shrink-0">
           <Sparkles size={12} className="text-amber-500" />
-          <span>Gợi ý:</span>
+          <span className="hidden xs:inline sm:inline">Gợi ý:</span>
         </span>
         {quickTestChips.map((chip, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => handleQuickSearch(chip.code ?? chip.name ?? chip.label)}
-            className="flex items-center gap-1 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 border border-slate-200/80 px-2.5 py-1 text-xs font-medium text-slate-700 transition cursor-pointer shrink-0"
+            className="flex items-center gap-1 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 border border-slate-200/80 px-2.5 py-1 text-xs font-medium text-slate-700 transition cursor-pointer shrink-0 active:scale-95"
           >
             {chip.code ? <GraduationCap size={13} className="text-emerald-600" /> : null}
             <span>{chip.label}</span>
@@ -539,7 +539,7 @@ export default function PageMap() {
       </div>
 
       {/* NÚT ĐỊNH VỊ VỊ TRÍ CỦA TÔI */}
-      <div className="absolute bottom-6 right-6 z-1000 flex flex-col gap-2">
+      <div className="absolute bottom-5 right-3 sm:bottom-6 sm:right-6 z-1000 flex flex-col gap-2">
         <button
           type="button"
           onClick={handleLocate}
@@ -552,14 +552,14 @@ export default function PageMap() {
       </div>
 
       {/* Chọn toà nhà */}
-      <div className="absolute left-6 bottom-6 z-1000 bg-white rounded-2xl">
+      <div className="absolute left-3 bottom-5 max-w-[calc(100%-5.25rem)] sm:left-6 sm:bottom-6 sm:max-w-xs z-1000 bg-white rounded-2xl shadow-xl">
         <select
           id="indoorBuildings"
           name="indoorBuildings"
           value={currentBuildingId ?? ''}
           onChange={handleSelectBuilding}
           disabled={buildingList.length === 0}
-          className="block w-full rounded-2xl border bg-white py-2 pl-3 pr-8 text-sm font-medium text-slate-700 shadow-sm hover:border-sky-400 focus:border-sky-500 focus:ring focus:ring-sky-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+          className="block w-full truncate rounded-2xl border border-slate-200 bg-white py-2.5 sm:py-2 pl-3 pr-8 text-xs sm:text-sm font-medium text-slate-700 shadow-sm hover:border-sky-400 focus:border-sky-500 focus:ring focus:ring-sky-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
           aria-label="Chọn toà nhà"
         >
           <option value="">
@@ -575,7 +575,7 @@ export default function PageMap() {
 
       {/* BỘ CHỌN TẦNG */}
       {isIndoorVisible && availableFloors.length > 0 && (
-        <div className="absolute bottom-20 right-6 z-1000">
+        <div className="absolute bottom-18 right-3 sm:bottom-20 sm:right-6 z-1000">
           <FloorSelector
             availableFloors={availableFloors}
             totalFloors={availableFloors}
@@ -585,7 +585,7 @@ export default function PageMap() {
 
       {/* MODAL THÔNG TIN ĐỊA ĐIỂM */}
       {selectedDestination && isLocationModalOpen && !isCloseModal && (
-        <div className="absolute inset-x-2 bottom-2 z-1000 flex max-h-[60%] flex-col md:static md:inset-auto md:max-h-none">
+        <div className="fixed inset-x-0 bottom-0 z-1500 flex max-h-[78dvh] flex-col sm:absolute sm:inset-x-2 sm:bottom-2 sm:z-1000 sm:max-h-[60%] md:static md:inset-auto md:max-h-none">
           <ModalLocation
             setIsCloseModal={setIsCloseModal}
             routeData={routeData}

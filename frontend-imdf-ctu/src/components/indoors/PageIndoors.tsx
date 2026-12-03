@@ -65,7 +65,7 @@ export default function PageIndoors() {
   const { authData } = useUser()
   const token = authData?.token || ''
 
-  const isLoading = false
+  const [isLoading, setIsLoading] = useState(false)
 
   const reloadTopology = () => setTopologyReloadKey((key) => key + 1)
 
@@ -178,6 +178,7 @@ export default function PageIndoors() {
 
   useEffect(() => {
     if (!selectedLevelIndoorId) {
+      setIsLoading(false)
       setPreTopologyData(null)
       setNodesData(null)
       setEdgesData(null)
@@ -191,6 +192,7 @@ export default function PageIndoors() {
     // Nếu đã có trong cache, khôi phục ngay lập tức (0ms)
     const cached = topologyCacheRef.current.get(selectedLevelIndoorId)
     if (cached) {
+      setIsLoading(false)
       setPreTopologyData(cached.preTopology)
       setNodesData(cached.nodesData)
       setEdgesData(cached.edgesData)
@@ -209,56 +211,52 @@ export default function PageIndoors() {
     setSelectedIndoorFeature(null)
 
     let isMounted = true
+    const controller = new AbortController()
 
     const fetchAll = async () => {
+      setIsLoading(true)
       try {
-        const [preTopoRes, routesRes] = await Promise.all([
+        const reqHeaders = {
+          'Content-Type': 'application/json',
+          ...authHeaders(token),
+        }
+
+        // Gọi song song cả 3 API trực tiếp theo levelId (loại bỏ waterfall chờ indoor-routes)
+        const [preTopoRes, nodesRes, edgesRes] = await Promise.all([
           fetch(`http://localhost:8081/api/grid-lines?levelId=${selectedLevelIndoorId}`, {
             method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              ...authHeaders(token),
-            },
+            headers: reqHeaders,
+            signal: controller.signal,
           }),
-          fetch(`http://localhost:8081/api/indoor-routes?levelId=${selectedLevelIndoorId}`, {
-            headers: authHeaders(token),
+          fetch(`http://localhost:8081/api/network-nodes?levelId=${selectedLevelIndoorId}`, {
+            method: 'GET',
+            headers: reqHeaders,
+            signal: controller.signal,
+          }),
+          fetch(`http://localhost:8081/api/network-edges?levelId=${selectedLevelIndoorId}`, {
+            method: 'GET',
+            headers: reqHeaders,
+            signal: controller.signal,
           }),
         ])
 
-        let loadedPreTopo: PreTopologyResponse = { type: 'FeatureCollection', features: [] }
-        if (preTopoRes.ok) {
-          loadedPreTopo = await preTopoRes.json()
-        }
+        const [loadedPreTopo, rawNodesJson, rawEdgesJson] = await Promise.all([
+          preTopoRes.ok
+            ? (preTopoRes.json() as Promise<PreTopologyResponse>)
+            : Promise.resolve<PreTopologyResponse>({ type: 'FeatureCollection', features: [] }),
+          nodesRes.ok ? nodesRes.json() : Promise.resolve({ features: [] }),
+          edgesRes.ok ? edgesRes.json() : Promise.resolve({ features: [] }),
+        ])
 
-        let loadedNodes: NetworkNodeItem[] = []
-        let loadedEdges: NetworkEdgeItem[] = []
+        const rawNodes = (rawNodesJson.features || []).map(normalizeNode)
+        const rawEdges = (rawEdgesJson.features || []).map(normalizeEdge)
 
-        if (routesRes.ok) {
-          const routes = (await routesRes.json()) as Array<{ id: number }>
-          if (routes && routes.length > 0) {
-            const nodeFetches = routes.map((r) =>
-              fetch(`http://localhost:8081/api/network-nodes?routeId=${r.id}`, {
-                headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
-              }).then((res) => (res.ok ? res.json() : { features: [] }))
-            )
-            const edgeFetches = routes.map((r) =>
-              fetch(`http://localhost:8081/api/network-edges?routeId=${r.id}`, {
-                headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
-              }).then((res) => (res.ok ? res.json() : { features: [] }))
-            )
-
-            const [allNodesRes, allEdgesRes] = await Promise.all([
-              Promise.all(nodeFetches),
-              Promise.all(edgeFetches),
-            ])
-
-            const rawNodes = allNodesRes.flatMap((d) => d.features || []).map(normalizeNode)
-            const rawEdges = allEdgesRes.flatMap((d) => d.features || []).map(normalizeEdge)
-
-            loadedNodes = Array.from(new Map(rawNodes.map((n) => [n.id, n])).values())
-            loadedEdges = Array.from(new Map(rawEdges.map((e) => [e.id, e])).values())
-          }
-        }
+        const loadedNodes: NetworkNodeItem[] = Array.from(
+          new Map<string | number, NetworkNodeItem>(rawNodes.map((n: NetworkNodeItem) => [n.id, n])).values()
+        )
+        const loadedEdges: NetworkEdgeItem[] = Array.from(
+          new Map<string | number, NetworkEdgeItem>(rawEdges.map((e: NetworkEdgeItem) => [e.id, e])).values()
+        )
 
         const loadedNodesData: NetworkNodeFeature = {
           type: 'FeatureCollection',
@@ -286,6 +284,7 @@ export default function PageIndoors() {
           setNetworkEdges(loadedEdges)
         }
       } catch (error) {
+        if ((error as Error).name === 'AbortError') return
         console.error('Lỗi khi tải dữ liệu topology tầng:', error)
         if (isMounted) {
           setPreTopologyData({ type: 'FeatureCollection', features: [] })
@@ -294,6 +293,10 @@ export default function PageIndoors() {
           setNetworkNodes([])
           setNetworkEdges([])
         }
+      } finally {
+        if (isMounted && !controller.signal.aborted) {
+          setIsLoading(false)
+        }
       }
     }
 
@@ -301,6 +304,7 @@ export default function PageIndoors() {
 
     return () => {
       isMounted = false
+      controller.abort()
     }
   }, [selectedLevelIndoorId, token, topologyReloadKey])
 

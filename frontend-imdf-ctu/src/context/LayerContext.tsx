@@ -1,6 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useState } from 'react'
 import type { PreTopologyResponse } from '../model/route models/preTopology.model'
-import { authHeaders } from '../services/authHeaders'
 import { useUser } from './UserContext'
 
 interface LayerContextValue {
@@ -31,7 +30,7 @@ export function LayerProvider({ children }: { children: React.ReactNode }) {
   const [selectedBuildingId, setSelectedBuildingId] = useState<number | null>(1)
   const [selectedLevelIndoorId, setSelectedLevelIndoorId] = useState<string | null>('3')
   const [buildingCoordinates, setBuildingCoordinates] = useState<[number, number] | null>(null)
-  const [PreTopologyGeojson, setPreTopologyGeojson] = useState<PreTopologyResponse | null>(null)
+  const [PreTopologyGeojson] = useState<PreTopologyResponse | null>(null)
   const [reloadVersion, setReloadVersion] = useState(0)
   const [selectedTableIndoor, setSelectedTableIndoor] = useState<string>(tableDefaultValue)
   const [selectedTablesIndoor, setSelectedTablesIndoor] = useState<string[]>([tableDefaultValue])
@@ -51,41 +50,6 @@ export function LayerProvider({ children }: { children: React.ReactNode }) {
     setSelectedTableIndoor(table)
     setSelectedTablesIndoor([table])
   }
-
-  useEffect(() => {
-    if (!token || !selectedLevelIndoorId) {
-      setPreTopologyGeojson(null)
-      return
-    }
-
-    const levelId = selectedLevelIndoorId
-    const controller = new AbortController()
-
-    const fetchPretopologyData = async () => {
-      try {
-        const response = await fetch(`http://localhost:8081/api/grid-lines?levelId=${levelId}`, {
-          method: 'GET',
-          headers: authHeaders(token),
-          signal: controller.signal,
-        })
-        if (response.ok) {
-          const data: PreTopologyResponse = await response.json()
-          setPreTopologyGeojson(data)
-        }
-
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') return
-        console.error('Error fetching pretopology data:', error)
-      }
-    }
-
-    fetchPretopologyData()
-
-    return () => {
-      controller.abort()
-    }
-  }, [selectedLevelIndoorId, reloadVersion, token])
 
   return (
     <LayerContext.Provider

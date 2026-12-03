@@ -269,10 +269,10 @@ export default function PageHeader() {
   }
 
   return (
-    <header className="page-header py-2.5 px-4 bg-white shadow-md flex justify-between items-center z-3000 relative">
+    <header className="page-header py-2 px-2.5 sm:py-2.5 sm:px-4 bg-white shadow-md flex justify-between items-center gap-2 sm:gap-0 z-3000 relative">
       {/* LOGO */}
       <div
-        className="flex items-center gap-3 cursor-pointer shrink-0"
+        className="flex items-center gap-2 sm:gap-3 cursor-pointer shrink-0"
         onClick={() => navigate('/map')}
         title="Trang chủ bản đồ CTU"
       >
@@ -280,21 +280,24 @@ export default function PageHeader() {
           <img
             src="/ctu-logo.png"
             alt="CTU Logo"
-            className="w-9 h-9 object-contain drop-shadow-sm transition-transform hover:scale-105"
+            className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow-sm transition-transform hover:scale-105"
           />
         </div>
-        <div className="web-name">
-          <h1 className="text-2xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-sky-700 to-indigo-600 tracking-tight">
+        <div className="web-name hidden sm:block">
+          <h1 className="text-xl lg:text-2xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-sky-700 to-indigo-600 tracking-tight">
             CTUMapping
           </h1>
         </div>
       </div>
 
       {/* INPUT SEARCH & AUTOCOMPLETE DROPDOWN */}
-      <section ref={searchContainerRef} className="relative flex-1 max-w-xl mx-4 min-w-[280px]">
+      <section
+        ref={searchContainerRef}
+        className="relative flex-1 min-w-0 sm:min-w-[280px] sm:max-w-xl sm:mx-4"
+      >
         <div className="relative w-full">
           <Search
-            className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 pointer-events-none"
+            className="absolute left-3 sm:left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 pointer-events-none"
             size={18}
           />
           <input
@@ -312,7 +315,7 @@ export default function PageHeader() {
             aria-expanded={isOpenDropdown}
             aria-controls="search-listbox"
             aria-autocomplete="list"
-            className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-10 font-k2d-regular text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 placeholder:text-slate-400"
+            className="h-10 sm:h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 sm:pl-11 pr-8 sm:pr-10 font-k2d-regular text-xs sm:text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 placeholder:text-slate-400"
             placeholder="Tìm phòng, tiện ích hoặc địa điểm (VD: DI/101, Bến Ninh Kiều)..."
           />
 
@@ -323,7 +326,7 @@ export default function PageHeader() {
                 changeQuery('')
                 setIsOpenDropdown(false)
               }}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition"
+              className="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition"
               title="Xoá tìm kiếm"
             >
               <X size={15} />
@@ -336,7 +339,7 @@ export default function PageHeader() {
           <div
             id="search-listbox"
             role="listbox"
-            className="absolute left-0 right-0 top-full mt-2 max-h-96 overflow-y-auto rounded-2xl border border-slate-100 bg-white/95 p-2 shadow-2xl backdrop-blur-md z-[3100] animate-in fade-in-50 slide-in-from-top-2 duration-150"
+            className="fixed left-2 right-2 top-14 sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 max-h-[70dvh] sm:max-h-96 overflow-y-auto overscroll-contain rounded-2xl border border-slate-100 bg-white/95 p-2 shadow-2xl backdrop-blur-md z-[3100] animate-in fade-in-50 slide-in-from-top-2 duration-150"
           >
             {hasQuery ? (
               <div className="space-y-2">
@@ -451,14 +454,14 @@ export default function PageHeader() {
       </section>
 
       {/* NAVIGATION */}
-      <nav className="flex items-center gap-3 justify-center shrink-0">
-        <div className="ml-auto flex gap-1.5 shrink-0 rounded-xl border border-blue-100 bg-blue-50/70 px-2 shadow-sm sm:px-3 sm:py-1">
+      <nav className="flex items-center gap-1.5 sm:gap-3 justify-center shrink-0">
+        <div className="ml-auto flex gap-1 sm:gap-1.5 shrink-0 rounded-xl border border-blue-100 bg-blue-50/70 px-1 py-0.5 shadow-sm sm:px-3 sm:py-1">
           {visibleLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `flex cursor-pointer min-w-24 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-base font-semibold transition-all sm:gap-2 sm:px-3 sm:py-2 sm:text-sm lg:px-3.5 ${
+                `flex cursor-pointer min-w-0 sm:min-w-24 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-semibold transition-all sm:gap-2 sm:px-3 sm:py-2 lg:px-3.5 ${
                   isActive
                     ? 'bg-white text-primary shadow-sm font-bold'
                     : 'text-slate-500 hover:text-slate-800'
@@ -466,25 +469,26 @@ export default function PageHeader() {
               }
             >
               {link.icon}
-              {link.label}
+              <span className="hidden sm:inline">{link.label}</span>
             </NavLink>
           ))}
         </div>
 
         <div className="signInArea">
-          <div className="flex items-center gap-1 rounded-2xl border border-blue-100 p-1.5 font-semibold shadow-sm">
+          <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl sm:rounded-2xl border border-blue-100 p-1 sm:p-1.5 font-semibold shadow-sm">
             <button
               type="button"
               onClick={() => navigate(authData ? '/account' : '/signin')}
-              className="group flex cursor-pointer items-center gap-2 rounded-xl p-1.5 transition-all duration-300 ease-out hover:bg-blue-50"
+              className="group flex cursor-pointer items-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl p-1 sm:p-1.5 transition-all duration-300 ease-out hover:bg-blue-50"
+              title={authData ? authData.email.split('@')[0] : 'Sign In'}
             >
               <CircleUser className="h-5 w-5 text-primary transition-colors duration-500 group-hover:text-sky-700" />
               {authData ? (
-                <span className="bg-linear-to-r from-primary to-sky-700 bg-clip-text text-transparent transition-all duration-500 text-sm">
+                <span className="hidden md:inline bg-linear-to-r from-primary to-sky-700 bg-clip-text text-transparent transition-all duration-500 text-sm">
                   {authData.email.split('@')[0]}
                 </span>
               ) : (
-                <span className="bg-linear-to-r from-primary to-sky-700 bg-clip-text text-transparent transition-all duration-500 text-sm">
+                <span className="hidden md:inline bg-linear-to-r from-primary to-sky-700 bg-clip-text text-transparent transition-all duration-500 text-sm">
                   Sign In
                 </span>
               )}
@@ -496,7 +500,7 @@ export default function PageHeader() {
                   logout()
                   navigate('/map', { replace: true })
                 }}
-                className="rounded-xl p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg sm:rounded-xl p-1 sm:p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
                 title="Đăng xuất"
                 aria-label="Đăng xuất"
               >

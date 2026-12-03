@@ -11,6 +11,8 @@ public interface NetworkNodesService {
         Integer routeId
     );
 
+    List<NetworkNodes> getAllByLevelId(Integer levelId);
+
     NetworkNodes getById(Integer id);
 
     NetworkNodes create(NetworkNodesRequest request);

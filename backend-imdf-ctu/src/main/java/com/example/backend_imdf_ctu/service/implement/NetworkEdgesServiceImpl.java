@@ -13,6 +13,7 @@ import com.example.backend_imdf_ctu.repository.NetworkNodesRepository;
 import com.example.backend_imdf_ctu.service.interfaces.NetworkEdgesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -27,10 +28,15 @@ public class NetworkEdgesServiceImpl implements NetworkEdgesService {
     private final NetworkNodesRepository nodesRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<NetworkEdges> getAll(Integer routeId) {
-        return repository.findAllByIndoorRouteId(routeId)
-            .stream()
-            .toList();
+        return repository.findAllByIndoorRouteId(routeId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkEdges> getAllByLevelId(Integer levelId) {
+        return repository.findAllByIndoorRouteLevelId(levelId);
     }
 
     @Override
