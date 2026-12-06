@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, MapPin, Layers, Hash, Building2, Copy, Check, Code2, AlignLeft } from 'lucide-react'
-import type { BuildingGeoJsonItem, UnitGeoJsonItem } from '../../model/geoJsonEntity.model'
+import type { BuildingGeojsonItem } from '../../model/Building.model'
+import type { UnitGeojsonItem } from '../../model/imdf models/Unit.model'
 
 export interface ModalFeature {
   id?: string | number | null
@@ -56,8 +57,8 @@ const UNIT_FIELDS: string[] = [
 ]
 
 interface CustomModalProps {
-  building: BuildingGeoJsonItem | null
-  selectedUnit?: UnitGeoJsonItem | null
+  building: BuildingGeojsonItem | null
+  selectedUnit?: UnitGeojsonItem | null
   isOpen: boolean
   onClose: () => void
   variant?: 'building' | 'unit' // Thêm prop variant để phân biệt loại modal

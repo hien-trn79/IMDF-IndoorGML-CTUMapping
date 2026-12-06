@@ -1,6 +1,7 @@
 import {
   Building2,
   Compass,
+  Download,
   Layers3,
   Loader2,
   MapPin,
@@ -25,6 +26,8 @@ interface OutdoorSidebarProps {
   setLevels: (levels: LevelGeoJson['features'] | []) => void
   onLevelChange?: (levelId: string | null) => void
   onImportGeoJson?: (file: File) => void
+  onExportGeoJson?: () => void
+  selectedTable?: string
   selectedTables: string[]
   onTableChange: (table: string) => void
   onTableToggle: (table: string) => void
@@ -44,8 +47,10 @@ export default function OutdoorSidebar({
   setLevels,
   onLevelChange,
   onImportGeoJson: _onImportGeoJson,
+  onExportGeoJson,
+  selectedTable: _selectedTable,
   selectedTables,
-  onTableChange,
+  onTableChange: _onTableChange,
   onTableToggle,
   onPublish: _onPublish,
   isPublishing: _isPublishing = false,
@@ -408,7 +413,6 @@ export default function OutdoorSidebar({
                 aria-selected={isTabActive}
                 onClick={() => {
                   onTableToggle(option.value)
-                  onTableChange(option.value)
                 }}
                 className={`relative flex shrink-0 whitespace-nowrap px-2.5 py-2 text-xs font-semibold transition-colors w-full text-left ${
                   isTabActive
@@ -442,6 +446,28 @@ export default function OutdoorSidebar({
             }}
           />
         </label>
+
+        {/* Nút Xuất dữ liệu GeoJSON - chỉ cho phép khi chọn đúng 1 layer */}
+        <button
+          type="button"
+          onClick={onExportGeoJson}
+          disabled={!activeLevelId || selectedTables.length !== 1}
+          title={
+            !activeLevelId
+              ? 'Vui lòng chọn tầng trước khi xuất dữ liệu GeoJSON'
+              : selectedTables.length !== 1
+                ? 'Chỉ cho phép xuất dữ liệu khi chọn đúng 1 layer'
+                : `Xuất file GeoJSON cho bảng ${selectedTables[0]}`
+          }
+          className="mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-sky-300 bg-sky-50 text-xs font-bold text-sky-700 shadow-xs hover:border-sky-400 hover:bg-sky-100 transition disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+        >
+          <Download className="h-4 w-4" />
+          <span>
+            {selectedTables.length === 1
+              ? `Xuất GeoJSON (${selectedTables[0]})`
+              : 'Xuất GeoJSON (chọn 1 layer)'}
+          </span>
+        </button>
       </section>
     </aside>
   )

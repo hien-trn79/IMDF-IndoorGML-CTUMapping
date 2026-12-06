@@ -106,6 +106,7 @@ export function useOutdoorRouting() {
   return useMemo(
     () => ({
       userLocation,
+      setUserLocation,
       isLocating,
       locationError,
       locate,
