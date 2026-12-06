@@ -37,6 +37,13 @@ public class AmenityController {
         return ResponseEntity.ok(geoJsonMapper.toFeature(amenity));
     }
 
+    // [GET] /amenities/qr-scan
+    @GetMapping("/qr-scan")
+    public ResponseEntity<GeoJsonFeature> scanQrCode(@RequestParam("code") String code) {
+        Amenity amenity = service.getQRLocationFeature(code);
+        return ResponseEntity.ok(geoJsonMapper.toFeature(amenity));
+    }
+
     // [POST] /amenities
     @PostMapping
     public ResponseEntity<GeoJsonFeature> create(@RequestBody AmenityRequest request) {

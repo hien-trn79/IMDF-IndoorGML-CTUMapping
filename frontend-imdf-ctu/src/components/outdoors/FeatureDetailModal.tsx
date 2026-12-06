@@ -1,8 +1,10 @@
-import { useEffect, useMemo } from 'react'
-import { Collapse, Descriptions, Modal, Tag } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
+import { Button, Collapse, Descriptions, message, Modal, Tag } from 'antd'
 import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { getLayerLabel } from './outdoorTypes'
+import { downloadAmenityQrImage } from './exportQrImage'
+import { QrcodeOutlined } from '@ant-design/icons/es/icons/index'
 
 interface FeatureDetailModalProps {
   data: any | null // Feature được chọn từ bảng OutdoorTable
@@ -44,6 +46,29 @@ export default function FeatureDetailModal({
   const layer = data?.layer
   const properties = feature?.properties || {}
   const geometry = feature?.geometry
+  const [isGeneratingQr, setIsGeneratingQr] = useState(false)
+
+  // Kiểm tra đúng layer amenities và loại QR Location
+  const isQrLocation =
+    (layer?.layerName === 'amenities' || layer?.layerName === 'amenity') &&
+    properties.amenityCateName === 'QR Location'
+
+  const handleExportQr = async () => {
+    try {
+      setIsGeneratingQr(true)
+      await downloadAmenityQrImage({
+        featureId: feature.id,
+        amenityName: properties.amenityName,
+        ordinal: properties.ordinal,
+        unitName: properties.unitName,
+      })
+      message.success('Đã xuất ảnh mã QR thành công!')
+    } catch (error) {
+      message.error('Không thể xuất ảnh mã QR')
+    } finally {
+      setIsGeneratingQr(false)
+    }
+  }
 
   // Thông tin hình học: kiểu, số đỉnh, tâm
   const geometryInfo = useMemo(() => {
@@ -137,6 +162,22 @@ export default function FeatureDetailModal({
               },
             ]}
           />
+
+          {/* Nút chức năng Tạo mã QR cho đối tượng là amenity */}
+          {/* Nút xuất ảnh QR cho đối tượng QR Location */}
+          {isQrLocation && (
+            <div className="mt-2 flex justify-center">
+              <Button
+                type="primary"
+                icon={<QrcodeOutlined />}
+                loading={isGeneratingQr}
+                onClick={handleExportQr}
+                className="bg-blue-600"
+              >
+                Xuất ảnh mã QR (.PNG)
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* BÊN PHẢI: BẢN ĐỒ HÌNH HỌC */}

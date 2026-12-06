@@ -14,5 +14,7 @@ public interface AmenityService {
 
     Amenity update(Integer id, AmenityRequest request);
 
+    Amenity getQRLocationFeature(String rawQrContent);
+
     void delete(Integer id);
 }

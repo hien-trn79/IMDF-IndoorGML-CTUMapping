@@ -12,13 +12,22 @@ import {
   Layers,
   MapPin,
   Navigation,
+  QrCode,
   RotateCcw,
   Sparkles,
   X,
 } from 'lucide-react'
+import { notification } from 'antd'
 import { useState } from 'react'
 import { useNavigateContext } from '../../context/NavigateContext'
-import type { RouteData } from './OutdoorRoutingService'
+import {
+  MAIN_ENTRANCE_COORDINATE,
+  MAIN_ENTRANCE_HEX,
+  type RouteData,
+} from './OutdoorRoutingService'
+import { fetchIndoorShortestPath } from '../../services/indoorRoutingService'
+import ModalQrScanner from './ModalQrScanner'
+import type { SearchResultItem } from '../../utils/searchUtils'
 
 interface ModalLocationProps {
   setIsCloseModal: (isClose: boolean) => void
@@ -42,11 +51,21 @@ export default function ModalLocation({
     buildingData,
     indoorRouteData,
     setIndoorRouteData,
+    setIndoorRouteError,
     clearRoute,
+    calculateRoute,
+    setUserLocation,
+    floorLevelIds,
+    levelsData,
+    setSelectedFloor,
+    loadFloorData,
   } = navigateCtx
 
   const [isCopied, setIsCopied] = useState(false)
   const [showSteps, setShowSteps] = useState(false)
+  const [isQrOpen, setIsQrOpen] = useState(false)
+  const [isQrProcessing, setIsQrProcessing] = useState(false)
+  const [qrError, setQrError] = useState<string | null>(null)
 
   const dest = selectedDestination
 
@@ -87,6 +106,164 @@ export default function ModalLocation({
       clearRoute?.()
     }
     setIndoorRouteData?.(null)
+  }
+
+  // Trích xuất ID của Amenity từ chuỗi mã QR (URL ?qrAmenityId=..., số thuần hoặc JSON)
+  const parseAmenityIdFromQr = (rawText: string): number | null => {
+    const trimmed = rawText.trim()
+    if (/^\d+$/.test(trimmed)) {
+      const n = Number(trimmed)
+      return Number.isInteger(n) && n > 0 ? n : null
+    }
+    try {
+      const url = new URL(trimmed)
+      const q = url.searchParams.get('qrAmenityId') ?? url.searchParams.get('amenityId')
+      if (q && /^\d+$/.test(q)) return Number(q)
+    } catch {
+      // Không phải URL hợp lệ, thử regex hoặc JSON bên dưới
+    }
+    const match = trimmed.match(/[?&]qrAmenityId=(\d+)/i)
+    if (match) return Number(match[1])
+    try {
+      const parsed = JSON.parse(trimmed)
+      const candidate = parsed?.qrAmenityId ?? parsed?.amenityId ?? parsed?.id
+      const n = Number(candidate)
+      if (Number.isInteger(n) && n > 0) return n
+    } catch {
+      // ignore
+    }
+    return null
+  }
+
+  const resolveTargetEntityId = (item: SearchResultItem): number | null => {
+    const candidates =
+      item.category === 'unit'
+        ? [
+            item.unitId,
+            item.rawProperties?.unit_id,
+            item.rawProperties?.unitId,
+            item.rawProperties?.id,
+            item.id,
+          ]
+        : [item.rawProperties?.id, item.id]
+
+    for (const candidate of candidates) {
+      if (candidate === null || candidate === undefined || candidate === '') continue
+      const parsed = Number(candidate)
+      if (Number.isInteger(parsed) && parsed > 0) return parsed
+    }
+    return null
+  }
+
+  // Quét mã QR Amenity -> xác định vị trí & tầng -> tính lại lộ trình tới điểm đích
+  const handleQrScanSuccess = async (decodedText: string) => {
+    setQrError(null)
+    const amenityId = parseAmenityIdFromQr(decodedText)
+    if (!amenityId) {
+      setQrError('Mã QR không hợp lệ hoặc không chứa thông tin điểm định vị (qrAmenityId).')
+      return
+    }
+
+    if (!dest) {
+      setQrError('Chưa có điểm đích để tính lộ trình.')
+      return
+    }
+
+    setIsQrProcessing(true)
+    try {
+      const res = await fetch(`http://localhost:8081/api/amenities/${amenityId}`)
+      if (!res.ok) {
+        throw new Error(`Không tìm thấy thông tin điểm định vị #${amenityId} (HTTP ${res.status}).`)
+      }
+      const amenityFeature = await res.json()
+      const props = amenityFeature?.properties ?? {}
+      const amenityName = props.amenityName || `Vị trí #${amenityId}`
+      const ordinal = typeof props.ordinal === 'number' ? props.ordinal : Number(props.ordinal)
+
+      // Cập nhật marker chấm xanh vị trí hiện tại lên bản đồ
+      const coords = amenityFeature?.geometry?.coordinates
+      if (Array.isArray(coords) && coords.length >= 2) {
+        setUserLocation?.([Number(coords[1]), Number(coords[0])])
+      }
+
+      // Tìm levelId tương ứng với tầng của Amenity
+      const floorKey = ordinal === 0 ? 'G' : String(ordinal)
+      let sourceLevelId: number | undefined = floorLevelIds?.[floorKey]
+      if (sourceLevelId === undefined && levelsData?.features) {
+        const matchedLevel = levelsData.features.find(
+          (l: any) => Number(l?.properties?.ordinal) === ordinal
+        )
+        if (matchedLevel?.id != null) sourceLevelId = Number(matchedLevel.id)
+      }
+
+      if (sourceLevelId == null || Number.isNaN(sourceLevelId)) {
+        throw new Error(`Không xác định được tầng (Tầng ${ordinal}) trong tòa nhà hiện tại.`)
+      }
+
+      setIndoorRouteError?.(null)
+
+      if (dest.category === 'place') {
+        // Điểm đích ngoài trời: Indoor từ Amenity ra cổng chính + OSRM từ cổng chính tới đích
+        const mainEntranceItem: SearchResultItem = {
+          id: MAIN_ENTRANCE_HEX,
+          title: 'Cổng chính',
+          subtitle: 'Cổng chính trường CNTT & TT',
+          category: 'place',
+          coordinates: MAIN_ENTRANCE_COORDINATE,
+        }
+        const ok = await calculateRoute?.(mainEntranceItem, dest)
+        if (!ok) throw new Error('Không thể tính tuyến đường ngoài trời tới điểm đích.')
+
+        const indoorData = await fetchIndoorShortestPath({
+          sourceNodeId: amenityId,
+          sourceLocationType: 'amenity',
+          targetNodeId: null as unknown as number,
+          targetLocationType: 'anchor',
+          sourceLevelId,
+          targetLevelId: null as unknown as number,
+          isOutdoorIncluded: true,
+        })
+        setIndoorRouteData?.(indoorData)
+      } else {
+        // Điểm đích trong nhà: tìm đường trực tiếp từ node Amenity tới đích
+        if (dest.levelId == null) {
+          throw new Error('Thiếu thông tin tầng của điểm đến.')
+        }
+        const targetNodeId = resolveTargetEntityId(dest)
+        if (targetNodeId == null) {
+          throw new Error('Không xác định được ID của điểm đến.')
+        }
+
+        clearRoute?.()
+        const indoorData = await fetchIndoorShortestPath({
+          sourceNodeId: amenityId,
+          sourceLocationType: 'amenity',
+          targetNodeId,
+          targetLocationType: dest.category,
+          sourceLevelId,
+          targetLevelId: dest.levelId,
+          isOutdoorIncluded: false,
+        })
+        setIndoorRouteData?.(indoorData)
+      }
+
+      // Chuyển bản đồ sang tầng của Amenity vừa quét
+      setSelectedFloor?.(floorKey)
+      await loadFloorData?.(sourceLevelId)
+
+      setIsQrOpen(false)
+      notification.success({
+        message: 'Đã cập nhật vị trí từ mã QR',
+        description: `Xuất phát từ "${amenityName}" (${ordinal === 0 ? 'Tầng trệt' : `Tầng ${ordinal}`}) tới ${dest.title}.`,
+      })
+      setTimeout(() => onFitRoute?.(), 150)
+    } catch (error) {
+      setQrError(
+        error instanceof Error ? error.message : 'Không thể cập nhật lộ trình từ mã QR.'
+      )
+    } finally {
+      setIsQrProcessing(false)
+    }
   }
 
   return (
@@ -328,6 +505,20 @@ export default function ModalLocation({
           )}
         </button>
 
+        <button
+          type="button"
+          onClick={() => {
+            setQrError(null)
+            setIsQrOpen(true)
+          }}
+          disabled={isRouting || isQrProcessing}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 py-2.5 px-4 font-k2d-bold text-xs sm:text-sm text-indigo-700 shadow-xs transition-all hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.98] disabled:opacity-60"
+          title="Quét mã QR dán tại các điểm trong tòa nhà để cập nhật vị trí và tính lại lộ trình"
+        >
+          <QrCode size={16} />
+          <span>Quét QR cập nhật vị trí</span>
+        </button>
+
         {hasAnyRoute && (
           <div className="flex gap-2">
             {onFitRoute && (
@@ -353,6 +544,17 @@ export default function ModalLocation({
           </div>
         )}
       </div>
+
+      {/* MODAL QUÉT MÃ QR CẬP NHẬT VỊ TRÍ */}
+      <ModalQrScanner
+        isOpen={isQrOpen}
+        isProcessing={isQrProcessing}
+        errorMessage={qrError}
+        onClose={() => {
+          if (!isQrProcessing) setIsQrOpen(false)
+        }}
+        onScanSuccess={handleQrScanSuccess}
+      />
     </div>
   )
 }

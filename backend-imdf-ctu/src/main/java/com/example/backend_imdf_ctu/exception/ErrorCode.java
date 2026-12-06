@@ -3,6 +3,8 @@ package com.example.backend_imdf_ctu.exception;
 public enum ErrorCode {
     ANCHOR_NOT_FOUND(404, "Không tìm thấy anchor"),
 
+    AMENITY_NOT_FOUND(404, "Không tìm thấy tiện ích"),
+
     OPENING_CATEGORY_NOT_FOUND(404, "Không tìm thấy loại opening"),
     OPENING_NOT_FOUND(404, "Không tìm thấy lối vào - opening"),
 

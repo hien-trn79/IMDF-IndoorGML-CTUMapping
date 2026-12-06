@@ -6,7 +6,6 @@ import OutdoorSidebar from './OutdoorSidebar'
 import OutdoorTable, { type OutdoorFeatureItem } from './OutdoorTable'
 import { useOutdoorFeatures } from './useOutdoorFeatures'
 import FeatureDetailModal from './FeatureDetailModal'
-import type { LevelGeoJson } from '../../model/geoJsonEntity.model'
 import { useLevel } from '../../context/LevelContext'
 import { useUser } from '../../context/UserContext'
 import { unitService } from '../../services/unitService'
@@ -19,6 +18,7 @@ import type { AnchorRequestPayload } from '../../model/IndoorRoute.model'
 import { authHeaders } from '../../services/authHeaders'
 import { outdoorTableService } from '../../services/outdoorTableService'
 import ModalAddOutdoor from './ModalAddOutdoor'
+import type { LevelGeoJson } from '../../model/imdf models/Level.model'
 
 const ModalAddOutdoorComponent = ModalAddOutdoor as unknown as ComponentType<
   Parameters<typeof ModalAddOutdoor>[0]
@@ -88,8 +88,17 @@ export default function PageOutdoor() {
     if (!selectedLevelId || levelsOfBuilding.length === 0) {
       return 'Tòa nhà chưa cấu hình Tầng (Level) hoặc không tìm thấy bảng dữ liệu'
     }
+    if (selectedTables.length === 0 || !selectedTable) {
+      return 'Vui lòng chọn ít nhất 1 lớp dữ liệu để hiển thị'
+    }
     return `Chưa có dữ liệu cho bảng ${selectedTable} thuộc tầng này`
-  }, [selectedBuilding, selectedLevelId, levelsOfBuilding.length, selectedTable])
+  }, [
+    selectedBuilding,
+    selectedLevelId,
+    levelsOfBuilding.length,
+    selectedTable,
+    selectedTables.length,
+  ])
 
   useEffect(() => {
     notification.config({
@@ -197,6 +206,66 @@ export default function PageOutdoor() {
       if (coordinate) return coordinate
     }
     return null
+  }
+
+  // Xử lý chức năng xuất GeoJSON - chỉ cho phép xuất khi chọn đúng 1 layer
+  const handleExportGeoJson = () => {
+    if (!selectedLevelId) {
+      notification.warning({
+        message: 'Chưa chọn tầng',
+        description: 'Vui lòng chọn tầng trước khi xuất dữ liệu GeoJSON.',
+      })
+      return
+    }
+
+    if (selectedTables.length !== 1) {
+      notification.warning({
+        message: 'Chỉ xuất được 1 layer',
+        description: 'Vui lòng chọn duy nhất 1 lớp dữ liệu để xuất GeoJSON.',
+      })
+      return
+    }
+
+    const targetTable = selectedTables[0]
+    const exportItems = features.filter((item) => item.layer.layerName === targetTable)
+    if (exportItems.length === 0) {
+      notification.warning({
+        message: 'Không có dữ liệu để xuất',
+        description: `Bảng ${targetTable} ở tầng hiện tại đang trống.`,
+      })
+      return
+    }
+
+    const geoJsonCollection = {
+      type: 'FeatureCollection',
+      features: exportItems.map(({ feature }) => ({
+        type: 'Feature',
+        id: feature.id,
+        geometry: feature.geometry,
+        properties: feature.properties ?? {},
+      })),
+    }
+
+    const blob = new Blob([JSON.stringify(geoJsonCollection, null, 2)], {
+      type: 'application/geo+json;charset=utf-8',
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    const levelLabel =
+      selectedLevelOrdinal !== undefined
+        ? `tang-${selectedLevelOrdinal}`
+        : `level-${selectedLevelId}`
+    link.href = url
+    link.download = `${targetTable}_building-${selectedBuilding}_${levelLabel}.geojson`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    notification.success({
+      message: 'Xuất GeoJSON thành công',
+      description: `Đã xuất ${exportItems.length} đối tượng thuộc bảng ${targetTable}.`,
+    })
   }
 
   // Xử lý chức năng import GeoJSON: đọc file, lọc feature hợp lệ, loại bỏ trùng lặp, hiển thị modal xác nhận
@@ -488,6 +557,8 @@ export default function PageOutdoor() {
           setLevels={setLevelsOfBuilding}
           onLevelChange={handleLevelChange}
           onImportGeoJson={handleImportGeoJson}
+          onExportGeoJson={handleExportGeoJson}
+          selectedTable={selectedTable}
           selectedTables={selectedTables}
           onTableChange={setSelectedTable}
           onTableToggle={toggleTable}

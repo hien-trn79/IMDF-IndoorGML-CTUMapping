@@ -31,12 +31,17 @@ export function LevelProvider({ children }: { children: ReactNode }) {
   const [selectedTables, setSelectedTables] = useState<string[]>(['unit'])
   const reloadUnits = useCallback(() => setReloadVersion((version) => version + 1), [])
   const reloadData = useCallback(() => setReloadVersion((version) => version + 1), [])
-  const toggleTable = useCallback((table: string) => {
-    setSelectedTables((tables) =>
-      tables.includes(table) ? tables.filter((value) => value !== table) : [...tables, table]
-    )
-    setSelectedTable(table)
-  }, [])
+  const toggleTable = useCallback(
+    (table: string) => {
+      const isRemoving = selectedTables.includes(table)
+      const nextTables = isRemoving
+        ? selectedTables.filter((value) => value !== table)
+        : [...selectedTables, table]
+      setSelectedTables(nextTables)
+      setSelectedTable(isRemoving ? (nextTables[nextTables.length - 1] ?? '') : table)
+    },
+    [selectedTables]
+  )
 
   useEffect(() => {
     if (!selectedLevelId) {
